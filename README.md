@@ -15,9 +15,10 @@ From the repository directory, run as a normal user.
 
 The installer uses `doas` for system changes. For graphical authentication,
 run `ADMIN=pkexec ./install.sh`. It installs build dependencies, builds a
-local APK and enables `snapd` and `snapd-services` at boot. User services
-start at login. To enable optional GTK and cursor theme syncing, run
-`doas dinitctl enable snapd-themes`.
+local APK and enables `snapd`, `snapd-services` and `snapd-themes` at boot.
+User services start at login. GTK and cursor themes sync at installation
+and at boot. To opt out, run `doas dinitctl disable snapd-themes`.
+Updates preserve that choice.
 
 ## Try it
 
@@ -63,13 +64,14 @@ so the installer uses `--allow-untrusted` for the local APK.
 
 ## Uninstall
 
-Remove unwanted snaps first with `doas snap remove <name>`. If you enabled
-theme syncing, run `doas dinitctl disable snapd-themes`. Then run the
-following commands. They leave snap data on disk.
+Remove unwanted snaps first with `doas snap remove <name>`. Then run
+the following commands. Skip the `snapd-themes` line if you already disabled
+it. These commands leave snap data on disk.
 
 ```sh
 dinitctl --user stop snapd-user-services
 dinitctl --user stop snapd.session-agent
+doas dinitctl disable snapd-themes
 doas dinitctl disable snapd-services
 doas dinitctl disable snapd
 doas apk del snapd-dinit

@@ -15,7 +15,7 @@ if [ "${2:-}" = update ]; then
     fi
     exit 0
 fi
-for service in snapd snapd-services; do
+for service in snapd snapd-services snapd-themes; do
     if [ -L "/etc/dinit.d/boot.d/$service" ]; then
         dinitctl reload "$service"
         dinitctl restart "$service"
