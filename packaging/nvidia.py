@@ -10,7 +10,7 @@ import tempfile
 
 DEST = Path("/usr/lib/snapd/nvidia-glibc")
 PINNED = {"620.85.02": "71fb23fadfbfd219d6eab943fe1f8576605278ab88256bb4e4fdb2d34ef4a81e"}
-# Snap's Mesa provider supplies Wayland and GBM integration.
+# The Mesa snap supplies the Wayland plugin. GBM also needs the allocator link.
 ALIASES = {"EGL_nvidia": ".0", "GLX_nvidia": ".0", "GLESv2_nvidia": ".2",
            "GLESv1_CM_nvidia": ".1", "nvidia-allocator": ".1", "nvidia-gpucomp": ""}
 LIBS = [*ALIASES, "nvidia-glcore", "nvidia-eglcore", "nvidia-glsi",
@@ -86,16 +86,22 @@ def main():
     version = Path("/sys/module/nvidia/version").read_text().strip()
     if os.uname().machine != "x86_64" or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", version):
         sys.exit("Expected a loaded NVIDIA driver on x86_64.")
+    admin = os.environ.get("ADMIN") or "doas"
+    installer = Path(__file__).with_name("install-nvidia")
+    backend = DEST / version / "gbm/nvidia-drm_gbm.so"
     if (DEST / version).exists():
         validate(DEST / version, version)
+        if not backend.exists() and not backend.is_symlink():
+            subprocess.run([admin, installer, "--repair-gbm", version], check=True)
+        if not backend.is_symlink() or os.readlink(backend) != "../libnvidia-allocator.so.1":
+            sys.exit(f"Unexpected NVIDIA GBM backend at {backend}. Leaving it unchanged.")
         print(f"Reusing NVIDIA {version} graphics libraries.")
         return
     os.umask(0o022)
     with tempfile.TemporaryDirectory() as tmp:
         libs = fetch(version, Path(tmp))
         validate(libs, version)
-        admin = os.environ.get("ADMIN") or "doas"
-        subprocess.run([admin, Path(__file__).with_name("install-nvidia"), libs], check=True)
+        subprocess.run([admin, installer, libs], check=True)
     validate(DEST / version, version)
 
 

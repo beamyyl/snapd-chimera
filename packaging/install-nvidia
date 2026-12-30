@@ -2,11 +2,26 @@
 # Publish the complete library set together so snap-confine never sees a partial copy.
 set -eu
 version=$(cat /sys/module/nvidia/version)
-[ "${1##*/}" = "$version" ] || exit 1
 base=/usr/lib/snapd/nvidia-glibc
+
+# snap-confine preserves relative symlinks in the snap's GL library tree.
+add_gbm_backend() {
+    [ -f "$1/libnvidia-allocator.so.1" ] || exit 1
+    [ ! -L "$1/gbm" ] || exit 1
+    install -d -m 0755 "$1/gbm"
+    ln -s ../libnvidia-allocator.so.1 "$1/gbm/nvidia-drm_gbm.so"
+}
+
+if [ "$1" = --repair-gbm ]; then
+    [ "$2" = "$version" ] || exit 1
+    add_gbm_backend "$base/$version"
+    exit 0
+fi
+[ "${1##*/}" = "$version" ] || exit 1
 install -d -m 0755 "$base"
 stage=$(mktemp -d "$base/.install.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 cp -R "$1" "$stage/$version"
+add_gbm_backend "$stage/$version"
 [ ! -e "$base/$version" ] || exit 1
 mv "$stage/$version" "$base/$version"

@@ -42,7 +42,11 @@ the host driver and the snapd APK. The build always includes NVIDIA mounting
 support. Only a matching loaded driver selects the extra libraries. After
 a driver change, load the new kernel module and rerun `./install.sh --nvidia`.
 For a driver-only refresh on an existing patched installation, run
-`python3 packaging/nvidia.py` from this repository.
+`python3 packaging/nvidia.py` from this repository. This also repairs the
+missing NVIDIA GBM link on earlier installs where Chromium used llvmpipe
+and WebGL failed. Close Chromium completely, run
+`doas /usr/lib/snapd/snap-discard-ns chromium` if its old namespace remains,
+then reopen it and check `chrome://gpu` for hardware-accelerated WebGL.
 
 If a snap still uses software rendering, close all its processes and Snap
 shells before refreshing its mount namespace. For example, run
