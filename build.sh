@@ -2,7 +2,13 @@
 set -eu
 [ "$(id -u)" != 0 ] || { echo "Build as a normal user" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
-ver=2.78
+ver=${1-2.78}
+case "$ver" in ''|*[!0-9.]*|.*|*.|*..*) echo "Invalid version" >&2; exit 1 ;; esac
+if [ "$ver" = 2.78 ]; then
+    digest=197d5e5870ae7f3681276cea37339d5ee528ddfaf47f53509f858fdad46e4aed
+else
+    digest=${2:?Missing release checksum}
+fi
 build=$here/build
 mkdir -p "$build"
 cd "$build"
@@ -11,8 +17,14 @@ if [ ! -f "$archive" ]; then
     curl -fL "https://github.com/snapcore/snapd/releases/download/$ver/$archive" -o "$archive.part"
     mv "$archive.part" "$archive"
 fi
-[ "$(sha256sum < "$archive" | cut -d' ' -f1)" = 197d5e5870ae7f3681276cea37339d5ee528ddfaf47f53509f858fdad46e4aed ] ||
+[ "$(sha256sum < "$archive" | cut -d' ' -f1)" = "$digest" ] ||
     { echo "Checksum mismatch for $archive" >&2; exit 1; }
+if [ "${DRY_RUN:-0}" = 1 ]; then
+    archive=$build/$archive
+    build=$(mktemp -d "$build/check.XXXXXXXX")
+    trap 'rm -rf "$build"' EXIT
+    cd "$build"
+fi
 srcdir=$build/snapd-$ver
 rm -rf "$srcdir" "$build/destdir" "$build/_go_build"
 tar xf "$archive"
@@ -24,6 +36,10 @@ for patch in "$here"/patches/*.patch; do
 done
 gsed -i '0,/^set -e/s||set -e\nPATH=/usr/lib/snapd/compat:$PATH|' cmd/snap-mgmt/snap-mgmt.sh.in
 grep -q '^PATH=/usr/lib/snapd/compat' cmd/snap-mgmt/snap-mgmt.sh.in
+if [ "${DRY_RUN:-0}" = 1 ]; then
+    echo "Patches apply cleanly to snapd $ver. No build or installation performed."
+    exit 0
+fi
 export CGO_ENABLED=1
 unset GO111MODULE
 cat >"$build/snapd.defines.mk" <<__DEFINES__

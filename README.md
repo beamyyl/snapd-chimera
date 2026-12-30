@@ -29,6 +29,27 @@ snap run hello-world
 
 Log out and back in to refresh your PATH and desktop app menu.
 
+## Update
+
+Run as a normal user with the build dependencies from `install.sh` installed.
+
+```sh
+./update.sh              # Update to the latest stable snapd release
+./update.sh 2.78         # Select a specific release, including a downgrade
+DRY_RUN=1 ./update.sh    # Verify the archive and test patches without installing
+FORCE=1 ./update.sh      # Rebuild even if the version matches
+```
+
+The updater checks GitHub Releases and compares the requested version with
+the installed APK. It keeps the pinned checksum for 2.78 and requires a
+SHA-256 digest from GitHub for other releases. If verification, patching or
+building fails, the installed package stays in place. A successful update
+restarts the daemon and session agent if they were running. Use
+`ADMIN=pkexec ./update.sh` for graphical authentication.
+
+Run `git pull --ff-only` first to pick up changes to this repository's patches
+and scripts. The updater only checks for new upstream snapd releases.
+
 ## Build without installing
 
 With the dependencies listed in [install.sh](install.sh) installed, run

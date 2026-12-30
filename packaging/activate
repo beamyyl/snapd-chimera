@@ -2,6 +2,19 @@
 set -eu
 cd /
 apk add --allow-untrusted "$1"
+# Preserve which services the user has enabled on upgrades.
+if [ "${2:-}" = update ]; then
+    for service in snapd-mounts snapd snapd-services snapd-themes; do
+        if dinitctl is-started "$service" >/dev/null 2>&1; then
+            dinitctl reload "$service"
+        fi
+    done
+    if dinitctl is-started snapd >/dev/null 2>&1; then
+        dinitctl restart snapd
+        timeout 90 snap wait system seed.loaded
+    fi
+    exit 0
+fi
 for service in snapd snapd-services; do
     if [ -L "/etc/dinit.d/boot.d/$service" ]; then
         dinitctl reload "$service"
