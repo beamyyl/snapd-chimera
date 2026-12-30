@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+cd /
+apk add --allow-untrusted "$1"
+for service in snapd snapd-services; do
+    if [ -L "/etc/dinit.d/boot.d/$service" ]; then
+        dinitctl reload "$service"
+        dinitctl restart "$service"
+    else
+        dinitctl enable "$service"
+    fi
+done
+timeout 90 snap wait system seed.loaded

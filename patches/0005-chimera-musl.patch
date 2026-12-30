@@ -1,0 +1,41 @@
+--- a/cmd/libsnap-confine-private/utils.h
++++ b/cmd/libsnap-confine-private/utils.h
+@@ -17,6 +17,7 @@
+ #ifndef CORE_LAUNCHER_UTILS_H
+ #define CORE_LAUNCHER_UTILS_H
+ 
++#include <sys/types.h>
+ #include <stdbool.h>
+ #include <stdlib.h>
+ 
+--- a/cmd/libsnap-confine-private/device-cgroup-support.c
++++ b/cmd/libsnap-confine-private/device-cgroup-support.c
+@@ -17,6 +17,7 @@
+ #include "config.h"
+ 
+ #include <errno.h>
++#include <libgen.h>
+ #include <fcntl.h>
+ #include <stdarg.h>
+ #include <string.h>
+--- a/cmd/snap-confine/snap-confine.c
++++ b/cmd/snap-confine/snap-confine.c
+@@ -23,7 +23,6 @@
+ #include <glob.h>
+ #include <inttypes.h>
+ #include <limits.h>
+-#include <linux/prctl.h>
+ #include <sched.h>
+ #include <signal.h>
+ #include <stdbool.h>
+--- a/cmd/configure.ac
++++ b/cmd/configure.ac
+@@ -166,7 +166,7 @@
+ AC_SUBST(STATIC_SNAP_TOOLING_DIR)
+ AC_DEFINE_UNQUOTED([STATIC_SNAP_TOOLING_DIR], "${STATIC_SNAP_TOOLING_DIR}", [Static location of the snapd tooling directory])
+ 
+-SNAP_MOUNT_DIR_SYSTEMD_UNIT="$(systemd-escape -p "$STATIC_SNAP_MOUNT_DIR")"
++SNAP_MOUNT_DIR_SYSTEMD_UNIT="$(echo "$STATIC_SNAP_MOUNT_DIR" | sed "s,^/,,;s,/,-,g")"
+ AC_SUBST([SNAP_MOUNT_DIR_SYSTEMD_UNIT])
+ AC_DEFINE_UNQUOTED([SNAP_MOUNT_DIR_SYSTEMD_UNIT], "${SNAP_MOUNT_DIR_SYSTEMD_UNIT}", [Systemd unit name for snap mount points location])
+ 

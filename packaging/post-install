@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+chmod 111 /var/lib/snapd/void
+setcap -q - /usr/lib/snapd/snap-confine < /usr/lib/snapd/snap-confine.v2-only.caps
