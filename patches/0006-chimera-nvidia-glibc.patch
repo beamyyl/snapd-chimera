@@ -1,0 +1,41 @@
+--- a/cmd/snap-confine/mount-support-nvidia.c
++++ b/cmd/snap-confine/mount-support-nvidia.c
+@@ -348,7 +348,28 @@
+         NATIVE_LIBDIR,
+         NATIVE_LIBDIR "/nvidia*",
+     };
+-    const size_t native_sources_len = SC_ARRAY_SIZE(native_sources);
++    // Chimera's host libraries use musl. Prefer a root-installed glibc
++    // graphics set matching the loaded kernel module for 64-bit snaps.
++    char version[64] = {0};
++    char driver[160] = {0};
++    const char *snap_sources[] = {driver};
++    const char **sources = native_sources;
++    size_t native_sources_len = SC_ARRAY_SIZE(native_sources);
++    FILE *module = fopen("/sys/module/nvidia/version", "re");
++    if (module != NULL) {
++        if (fgets(version, sizeof version, module) != NULL) {
++            size_t len = strspn(version, "0123456789.");
++            if (len > 0 && version[0] != '.' && version[len] == '\n') {
++                version[len] = '\0';
++                sc_must_snprintf(driver, sizeof driver, "/usr/lib/snapd/nvidia-glibc/%s", version);
++                if (access(driver, X_OK) == 0) {
++                    sources = snap_sources;
++                    native_sources_len = SC_ARRAY_SIZE(snap_sources);
++                }
++            }
++        }
++        fclose(module);
++    }
+ 
+ #if UINTPTR_MAX == 0xffffffffffffffff
+     // Alternative 32-bit support
+@@ -360,7 +381,7 @@
+ #endif
+ 
+     // Primary arch
+-    sc_mkdir_and_mount_and_glob_files(rootfs_dir, native_sources, native_sources_len, SC_LIBGL_DIR, globs, globs_len);
++    sc_mkdir_and_mount_and_glob_files(rootfs_dir, sources, native_sources_len, SC_LIBGL_DIR, globs, globs_len);
+ 
+ #if UINTPTR_MAX == 0xffffffffffffffff
+     // Alternative 32-bit support

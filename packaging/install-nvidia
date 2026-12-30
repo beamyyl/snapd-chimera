@@ -1,0 +1,12 @@
+#!/bin/sh
+# Publish the complete library set together so snap-confine never sees a partial copy.
+set -eu
+version=$(cat /sys/module/nvidia/version)
+[ "${1##*/}" = "$version" ] || exit 1
+base=/usr/lib/snapd/nvidia-glibc
+install -d -m 0755 "$base"
+stage=$(mktemp -d "$base/.install.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+cp -R "$1" "$stage/$version"
+[ ! -e "$base/$version" ] || exit 1
+mv "$stage/$version" "$base/$version"

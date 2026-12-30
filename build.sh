@@ -84,6 +84,7 @@ autoreconf -i -f
     --libexecdir=/usr/lib/snapd \
     --with-snap-mount-dir=/var/lib/snapd/snap \
     --disable-apparmor --without-unit-tests \
+    --enable-nvidia-biarch \
     --enable-merged-usr
 gmake -j"$(nproc)"
 cd "$srcdir"

@@ -20,6 +20,35 @@ User services start at login. GTK and cursor themes sync at installation
 and at boot. To opt out, run `doas dinitctl disable snapd-themes`.
 Updates preserve that choice.
 
+## NVIDIA graphics on x86_64
+
+Use the default `./install.sh` for Intel and AMD. On a machine with the
+NVIDIA driver loaded, opt in to matching 64-bit graphics libraries for glibc
+snaps.
+
+```sh
+./install.sh --nvidia
+```
+
+The installer reads the running driver version from `/sys/module/nvidia/version`.
+It reuses matching libraries or downloads NVIDIA's Linux x86_64 no-compat32
+archive. It also accepts the exact archive from `~/Downloads`. It verifies
+SHA-256 before extraction, using a pinned checksum for 620.85.02 and NVIDIA's
+published checksum for other releases. Other versions require the same archive
+layout. Downloads and extraction run as your normal user.
+
+The libraries stay in `/usr/lib/snapd/nvidia-glibc/<version>`, separate from
+the host driver and the snapd APK. The build always includes NVIDIA mounting
+support. Only a matching loaded driver selects the extra libraries. After
+a driver change, load the new kernel module and rerun `./install.sh --nvidia`.
+For a driver-only refresh on an existing patched installation, run
+`python3 packaging/nvidia.py` from this repository.
+
+If a snap still uses software rendering, close all its processes and Snap
+shells before refreshing its mount namespace. For example, run
+`doas /usr/lib/snapd/snap-discard-ns firefox` and reopen Firefox.
+The optional libraries remain on disk after uninstalling snapd.
+
 ## Try it
 
 ```sh
