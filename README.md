@@ -102,6 +102,14 @@ The output is `build/snapd-dinit-2.78-r0.apk`. The package keeps the
 `snapd-dinit` name for compatibility with existing installs. It's unsigned,
 so the installer uses `--allow-untrusted` for the local APK.
 
+## Snapshots
+
+Snapd uses Chimera's `gtar` package for saving and restoring snapshots,
+including automatic backups during `snap remove`. The system `tar` remains
+bsdtar. To apply this change to an existing 2.78 build, pull the latest
+patches and run `FORCE=1 ./update.sh 2.78`. Check backups with `snap saved`
+and `doas snap check-snapshot <set-id>`.
+
 ## Uninstall
 
 Remove unwanted snaps first with `doas snap remove <name>`. Then run

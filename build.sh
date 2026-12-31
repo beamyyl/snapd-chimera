@@ -95,7 +95,7 @@ fakeroot sh -ec '
     chown -Rh root:root .
     apk mkpkg -F . -I name:snapd-dinit -I version:"$2-r0" -I arch:"$(apk --print-arch)" \
         -I description:"Snap daemon and dinit integration for Chimera" -I license:GPL-3.0-only \
-        -I depends:"dinit python bash squashfs-tools libcap libcap-progs libseccomp util-linux-mount udev udev-libs kmod findutils" \
+        -I depends:"dinit python bash squashfs-tools libcap libcap-progs libseccomp util-linux-mount udev udev-libs kmod findutils gtar" \
         -s post-install:"$3/packaging/post-install" -s post-upgrade:"$3/packaging/post-install" \
         -o "$4/snapd-dinit-$2-r0.apk"
 ' sh "$pkgdir" "$ver" "$here" "$build"

@@ -22,7 +22,7 @@ echo "This Chimera build has partial confinement without AppArmor. Only use trus
     autoconf-archive gm4 libtool pkgconf linux-headers musl-devel-static \
     llvm-runtimes-devel-static libatomic-chimera-devel-static libcap-devel \
     libcap-devel-static libseccomp-devel udev-devel xfsprogs-devel python-docutils \
-    fakeroot file squashfs-tools libcap-progs findutils
+    fakeroot file squashfs-tools libcap-progs findutils gtar
 if [ "${1-}" = --nvidia ]; then
     python3 "$here/packaging/nvidia.py"
 fi

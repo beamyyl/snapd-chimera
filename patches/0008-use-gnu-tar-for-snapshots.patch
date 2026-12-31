@@ -1,0 +1,76 @@
+--- a/overlord/snapshotstate/backend/helpers.go
++++ b/overlord/snapshotstate/backend/helpers.go
+@@ -175,5 +175,5 @@
+ 			uwArgs[2] = username
+ 			uwArgs[3] = "--"
+-			uwArgs[4] = "tar"
++			uwArgs[4] = "/usr/bin/gtar"
+ 			copy(uwArgs[5:], args)
+ 			return &exec.Cmd{
+@@ -186,5 +186,5 @@
+ 	}
+ 
+-	return exec.CommandContext(ctx, "tar", args...)
++	return exec.CommandContext(ctx, "/usr/bin/gtar", args...)
+ }
+ 
+--- a/overlord/snapshotstate/backend/backend_test.go
++++ b/overlord/snapshotstate/backend/backend_test.go
+@@ -135,5 +135,5 @@
+ 	)
+ 
+-	s.tarPath, err = exec.LookPath("tar")
++	s.tarPath, err = exec.LookPath("/usr/bin/gtar")
+ 	c.Assert(err, check.IsNil)
+ }
+@@ -937,13 +937,13 @@
+ 	c.Check(backend.TarAsUser(context.Background(), "test", "--bar"), check.DeepEquals, &exec.Cmd{
+ 		Path: "/sbin/runuser",
+-		Args: []string{"/sbin/runuser", "-u", "test", "--", "tar", "--bar"},
++		Args: []string{"/sbin/runuser", "-u", "test", "--", "/usr/bin/gtar", "--bar"},
+ 	})
+ 	cmd := backend.TarAsUser(context.Background(), "root", "--bar")
+ 	c.Check(cmd.Path, check.Equals, s.tarPath)
+-	c.Check(cmd.Args, check.DeepEquals, []string{"tar", "--bar"})
++	c.Check(cmd.Args, check.DeepEquals, []string{"/usr/bin/gtar", "--bar"})
+ 	uid = 42
+ 	cmd = backend.TarAsUser(context.Background(), "test", "--bar")
+ 	c.Check(cmd.Path, check.Equals, s.tarPath)
+-	c.Check(cmd.Args, check.DeepEquals, []string{"tar", "--bar"})
++	c.Check(cmd.Args, check.DeepEquals, []string{"/usr/bin/gtar", "--bar"})
+ 	c.Check(logbuf.String(), check.Equals, "")
+ }
+@@ -959,14 +959,14 @@
+ 	c.Check(cmd, check.DeepEquals, &exec.Cmd{
+ 		Path: "/usr/bin/sudo",
+-		Args: []string{"/usr/bin/sudo", "-u", "test", "--", "tar", "--bar"},
++		Args: []string{"/usr/bin/sudo", "-u", "test", "--", "/usr/bin/gtar", "--bar"},
+ 	})
+ 
+ 	cmd = backend.TarAsUser(context.Background(), "root", "--bar")
+ 	c.Check(cmd.Path, check.Equals, s.tarPath)
+-	c.Check(cmd.Args, check.DeepEquals, []string{"tar", "--bar"})
++	c.Check(cmd.Args, check.DeepEquals, []string{"/usr/bin/gtar", "--bar"})
+ 	uid = 42
+ 	cmd = backend.TarAsUser(context.Background(), "test", "--bar")
+ 	c.Check(cmd.Path, check.Equals, s.tarPath)
+-	c.Check(cmd.Args, check.DeepEquals, []string{"tar", "--bar"})
++	c.Check(cmd.Args, check.DeepEquals, []string{"/usr/bin/gtar", "--bar"})
+ 	c.Check(logbuf.String(), check.Equals, "")
+ }
+@@ -981,12 +981,12 @@
+ 	cmd := backend.TarAsUser(context.Background(), "test", "--bar")
+ 	c.Check(cmd.Path, check.Equals, s.tarPath)
+-	c.Check(cmd.Args, check.DeepEquals, []string{"tar", "--bar"})
++	c.Check(cmd.Args, check.DeepEquals, []string{"/usr/bin/gtar", "--bar"})
+ 	cmd = backend.TarAsUser(context.Background(), "root", "--bar")
+ 	c.Check(cmd.Path, check.Equals, s.tarPath)
+-	c.Check(cmd.Args, check.DeepEquals, []string{"tar", "--bar"})
++	c.Check(cmd.Args, check.DeepEquals, []string{"/usr/bin/gtar", "--bar"})
+ 	uid = 42
+ 	cmd = backend.TarAsUser(context.Background(), "test", "--bar")
+ 	c.Check(cmd.Path, check.Equals, s.tarPath)
+-	c.Check(cmd.Args, check.DeepEquals, []string{"tar", "--bar"})
++	c.Check(cmd.Args, check.DeepEquals, []string{"/usr/bin/gtar", "--bar"})
+ 
+ 	c.Check(strings.TrimSpace(logbuf.String()), check.Matches, ".* No user wrapper found.*")
