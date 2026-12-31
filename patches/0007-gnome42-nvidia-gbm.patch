@@ -1,0 +1,21 @@
+--- a/snap/snapenv/snapenv.go
++++ b/snap/snapenv/snapenv.go
+@@ -54,5 +54,18 @@
+ 	// set by snap-exec.
+ 	for k, v := range snapEnv(info, app, component, opts) {
+ 		env[k] = v
++	}
++
++	// GNOME 42 appends its Mesa directory but omits the NVIDIA GBM
++	// backend exposed by snap-confine. Newer GPU providers add it themselves.
++	if app != nil && !info.NeedsClassic() && info.Plugs["opengl"] != nil &&
++		info.Plugs["gnome-42-2204"] != nil && env["GBM_BACKENDS_PATH"] == "" {
++		if raw, err := os.ReadFile("/sys/module/nvidia/version"); err == nil {
++			version := strings.TrimSpace(string(raw))
++			backend := filepath.Join("/usr/lib/snapd/nvidia-glibc", version, "gbm/nvidia-drm_gbm.so")
++			if osutil.FileExists(backend) {
++				env["GBM_BACKENDS_PATH"] = "/var/lib/snapd/lib/gl/gbm"
++			}
++		}
+ 	}
+ }

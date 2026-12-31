@@ -48,6 +48,13 @@ and WebGL failed. Close Chromium completely, run
 `doas /usr/lib/snapd/snap-discard-ns chromium` if its old namespace remains,
 then reopen it and check `chrome://gpu` for hardware-accelerated WebGL.
 
+GNOME 42 snaps such as Brave can miss the NVIDIA GBM directory even
+when the driver is mounted. The patched launcher supplies it to confined
+GNOME 42 OpenGL apps when the matching backend exists and no custom
+`GBM_BACKENDS_PATH` is set. To upgrade an older build at the same snapd
+version, run `FORCE=1 ./update.sh 2.78` after pulling the patch. Fully quit
+and reopen Brave, then check WebGL and WebGL2 in `brave://gpu`.
+
 If a snap still uses software rendering, close all its processes and Snap
 shells before refreshing its mount namespace. For example, run
 `doas /usr/lib/snapd/snap-discard-ns firefox` and reopen Firefox.
